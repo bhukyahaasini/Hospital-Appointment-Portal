@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Find Doctors - CarePulse{% endblock %}
+
+{% block content %}
+<!-- Hero Header Section -->
+<section class="hero-section text-center">
+    <div class="container">
+        <span class="badge bg-primary px-3 py-2 rounded-pill mb-3 text-uppercase fw-semibold tracking-wider">Quality Healthcare</span>
+        <h1 class="display-5 text-white fw-bold mb-3">Find and Book the Best Doctors</h1>
+        <p class="lead text-white-50 max-w-2xl mx-auto mb-4">
+            Search top-tier medical experts by name, specialization, or department, and book your appointment in seconds.
+        </p>
+        
+        <!-- Search & Filter Container -->
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-8 col-lg-6">
+                <div class="input-group input-group-lg shadow-sm border rounded-pill overflow-hidden bg-white p-1">
+                    <span class="input-group-text bg-white border-0 ps-3"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" id="doctor-search" class="form-control border-0 px-2 py-3 bg-white" placeholder="Search doctor by name or specialization...">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Filter Buttons and Doctor Cards Section -->
+<div class="container my-5">
+    <!-- Department Quick Filters -->
+    <div class="row mb-5 text-center">
+        <div class="col-12">
+            <h5 class="text-secondary small text-uppercase fw-bold mb-3 tracking-widest">Filter by Department</h5>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <button type="button" class="dept-filter-btn active" data-dept="">
+                    <i class="fa-solid fa-list me-1"></i> All Departments
+                </button>
+                {% for dept_code, dept_name in departments %}
+                    <button type="button" class="dept-filter-btn" data-dept="{{ dept_code }}">
+                        {{ dept_name }}
+                    </button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor Grid -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="doctor-grid">
+        {% for doctor in doctors %}
+            <div class="col doctor-card-container" data-name="{{ doctor.name }}" data-spec="{{ doctor.specialization }}" data-dept="{{ doctor.department }}">
+                <div class="card doctor-card border-0 h-100 shadow-sm">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <!-- Top Row: Avatar & Specialization Info -->
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="rounded-circle bg-primary-subtle text-primary p-3 me-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                {% if doctor.department == 'Cardiology' %}
+                                    <i class="fa-solid fa-heart-pulse fs-3"></i>
+                                {% elif doctor.department == 'Pediatrics' %}
+                                    <i class="fa-solid fa-baby fs-3"></i>
+                                {% elif doctor.department == 'Orthopedics' %}
+                                    <i class="fa-solid fa-bone fs-3"></i>
+                                {% elif doctor.department == 'Neurology' %}
+                                    <i class="fa-solid fa-brain fs-3"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-user-doctor fs-3"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <h5 class="card-title mb-1">Dr. {{ doctor.name }}</h5>
+                                <span class="badge bg-light text-secondary border px-2 py-1 rounded small">
+                                    {{ doctor.get_department_display }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Specialization -->
+                        <p class="text-secondary small mb-3">
+                            <i class="fa-solid fa-stethoscope me-1 text-primary"></i> <strong>Specialization:</strong> {{ doctor.specialization }}
+                        </p>
+
+                        <!-- Consultation Fee -->
+                        <div class="d-flex justify-content-between align-items-center border-top border-bottom py-2 mb-3 bg-light px-3 rounded-3">
+                            <span class="text-muted small fw-semibold"><i class="fa-solid fa-circle-dollar-to-slot me-1"></i> Fee</span>
+                            <span class="text-primary fw-bold">${{ doctor.consultation_fee }}</span>
+                        </div>
+
+                        <!-- Working Days -->
+                        <p class="text-muted small mb-4 mt-auto">
+                            <i class="fa-solid fa-calendar-day me-1 text-primary"></i> <strong>Available:</strong><br>
+                            <span class="text-dark">{{ doctor.available_days }}</span>
+                        </p>
+
+                        <!-- Book Button -->
+                        <a href="{% url 'book_appointment' %}?doctor={{ doctor.id }}" class="btn btn-primary w-100 mt-auto rounded-pill py-2">
+                            <i class="fa-solid fa-calendar-check me-2"></i> Book Appointment
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="text-muted mb-3"><i class="fa-solid fa-user-slash fs-1"></i></div>
+                <h4>No Doctors Available</h4>
+                <p class="text-secondary">Please check back later or check with support.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

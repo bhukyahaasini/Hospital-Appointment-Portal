@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard - CarePulse{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-6">
+            <h2>Hospital Admin Control Panel</h2>
+            <p class="text-secondary mb-0">Monitor statistics, manage appointment statuses, and issue prescriptions</p>
+        </div>
+        <div class="col-md-6 text-md-end mt-3 mt-md-0">
+            <span class="badge bg-dark text-white px-3 py-2 fs-6 rounded"><i
+                    class="fa-solid fa-user-shield me-2"></i>Admin Mode</span>
+        </div>
+    </div>
+
+    <!-- Statistics Panel -->
+    <div class="row g-4 mb-5">
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card stat-card-primary">
+                <h6 class="text-uppercase small mb-2 text-white-50">Total Bookings</h6>
+                <h3 class="fw-bold mb-0">{{ stats.total }}</h3>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card stat-card-warning">
+                <h6 class="text-uppercase small mb-2 text-white-50">Pending Approval</h6>
+                <h3 class="fw-bold mb-0">{{ stats.pending }}</h3>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card stat-card-success">
+                <h6 class="text-uppercase small mb-2 text-white-50">Confirmed</h6>
+                <h3 class="fw-bold mb-0">{{ stats.confirmed }}</h3>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card stat-card-danger">
+                <h6 class="text-uppercase small mb-2 text-white-50">Cancelled</h6>
+                <h3 class="fw-bold mb-0">{{ stats.cancelled }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Section: Table and Search filters -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom py-3">
+            <form method="GET" class="row g-3">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i
+                                class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                        <input type="text" name="q" value="{{ query }}" class="form-control"
+                            placeholder="Search patient, phone, or doctor...">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>Pending</option>
+                        <option value="CONFIRMED" {% if status_filter == 'CONFIRMED' %}selected{% endif %}>Confirmed
+                        </option>
+                        <option value="COMPLETED" {% if status_filter == 'COMPLETED' %}selected{% endif %}>Completed
+                        </option>
+                        <option value="CANCELLED" {% if status_filter == 'CANCELLED' %}selected{% endif %}>Cancelled
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill"><i
+                            class="fa-solid fa-filter me-2"></i>Filter</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card-body p-0">
+            {% if appointments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-4">Patient Details</th>
+                            <th>Doctor</th>
+                            <th>Schedule</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th class="text-center px-4" style="width: 250px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in appointments %}
+                        <tr>
+                            <!-- Patient Details -->
+                            <td class="px-4">
+                                <h6 class="mb-0">{{ app.patient_name }}</h6>
+                                <small class="text-muted"><i class="fa-solid fa-phone me-1 text-secondary"></i>{{
+                                    app.patient_phone }}</small>
+                            </td>
+                            <!-- Doctor -->
+                            <td>
+                                <div class="fw-semibold">Dr. {{ app.doctor.name }}</div>
+                                <small class="text-secondary">{{ app.doctor.get_department_display }}</small>
+                            </td>
+                            <!-- Schedule -->
+                            <td>
+                                <div><strong>{{ app.appointment_date|date:"M d, Y" }}</strong></div>
+                                <small class="text-muted"><i class="fa-regular fa-clock me-1"></i>{{ app.time_slot
+                                    }}</small>
+                            </td>
+                            <!-- Reason -->
+                            <td>
+                                <div class="small text-truncate" style="max-width: 150px;" title="{{ app.reason }}">
+                                    {{ app.reason }}
+                                </div>
+                            </td>
+                            <!-- Status -->
+                            <td>
+                                {% if app.status == 'PENDING' %}
+                                <span class="badge badge-custom badge-pending">Pending</span>
+                                {% elif app.status == 'CONFIRMED' %}
+                                <span class="badge badge-custom badge-confirmed">Confirmed</span>
+                                {% elif app.status == 'COMPLETED' %}
+                                <span class="badge badge-custom badge-completed">Completed</span>
+                                {% elif app.status == 'CANCELLED' %}
+                                <span class="badge badge-custom badge-cancelled">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <!-- Action Controls -->
+                            <td class="px-4 text-center">
+                                <div class="d-flex flex-column gap-2">
+                                    <!-- Status Change Form -->
+                                    <form method="POST" action="{% url 'update_appointment_status' app.id %}"
+                                        class="d-flex gap-1">
+                                        {% csrf_token %}
+                                        <select name="status" class="form-select form-select-sm"
+                                            style="font-size: 0.8rem; padding: 0.2rem 0.5rem;"
+                                            onchange="this.form.submit()">
+                                            <option value="PENDING" {% if app.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                                            <option value="CONFIRMED" {% if app.status == 'CONFIRMED' %}selected{% endif %}>Confirmed</option>
+                                            <option value="COMPLETED" {% if app.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                                            <option value="CANCELLED" {% if app.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+                                        </select>
+                                    </form>
+
+                                    <!-- Medical Report / Prescription Access -->
+                                    <div class="d-flex gap-1 justify-content-center">
+                                        <a href="{% url 'manage_medical_report' app.id %}"
+                                            class="btn btn-primary btn-sm px-2 py-1 w-100" style="font-size: 0.75rem;">
+                                            <i class="fa-solid fa-file-medical me-1"></i> Report
+                                        </a>
+                                        {% if app.medical_report %}
+                                        <a href="{% url 'view_medical_report' app.id %}"
+                                            class="btn btn-outline-info btn-sm px-2 py-1" style="font-size: 0.75rem;"
+                                            title="View PDF/Details">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <p class="text-muted mb-0"><i class="fa-regular fa-folder-open fs-1 text-secondary mb-3"></i></p>
+                <h5>No Bookings Found</h5>
+                <p class="small text-muted">No appointments match the selected filters.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

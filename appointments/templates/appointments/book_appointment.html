@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment - CarePulse{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header-gradient text-center py-4">
+                    <h3 class="mb-0"><i class="fa-solid fa-calendar-check me-2"></i>Book an Appointment</h3>
+                    <p class="small text-white-50 mb-0 mt-1">Select your preferred doctor, date, and time slot</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" novalidate id="booking-form">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    <p class="mb-0 small">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Doctor Field -->
+                        <div class="mb-4">
+                            <label for="id_doctor" class="form-label fw-bold"><i class="fa-solid fa-user-doctor text-primary me-2"></i>Select Doctor</label>
+                            {{ form.doctor }}
+                            {% for error in form.doctor.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Appointment Date Field -->
+                        <div class="mb-4">
+                            <label for="id_appointment_date" class="form-label fw-bold"><i class="fa-solid fa-calendar-day text-primary me-2"></i>Appointment Date</label>
+                            {{ form.appointment_date }}
+                            {% for error in form.appointment_date.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Custom Interactive Time Slot Selector -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold"><i class="fa-solid fa-clock text-primary me-2"></i>Select Time Slot</label>
+                            <!-- Django's actual hidden input field -->
+                            {{ form.time_slot }}
+                            
+                            <!-- Custom grid container where slots are rendered dynamically -->
+                            <div id="slots-container" class="slots-container">
+                                <p class="text-muted text-center w-100 py-3">Please select a doctor and appointment date to see available time slots.</p>
+                            </div>
+                            
+                            {% for error in form.time_slot.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Reason Field -->
+                        <div class="mb-4">
+                            <label for="id_reason" class="form-label fw-bold"><i class="fa-solid fa-notes-medical text-primary me-2"></i>Reason for Visit</label>
+                            {{ form.reason }}
+                            {% for error in form.reason.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Patient Details (Pre-filled for security, editable if needed) -->
+                        <h5 class="mb-3 text-secondary"><i class="fa-solid fa-user-injured me-2"></i>Patient Contact Information</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_patient_name" class="form-label fw-semibold">Patient Name</label>
+                                {{ form.patient_name }}
+                                {% for error in form.patient_name.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_patient_phone" class="form-label fw-semibold">Patient Phone</label>
+                                {{ form.patient_phone }}
+                                {% for error in form.patient_phone.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-3 mt-4 rounded-pill fs-5">
+                            <i class="fa-solid fa-circle-check me-2"></i> Confirm Booking
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
